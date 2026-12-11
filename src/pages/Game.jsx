@@ -3,6 +3,7 @@ import { useGame } from '../hooks/useGame';
 import GameHistory from '../components/GameHistory';
 import ScoreInput from '../components/ScoreInput';
 import ModalWin from '../components/ModalWin';
+import { AnnounceInput } from '../components/Announces';
 
 const Game = () => {
     const { id } = useParams();
@@ -15,6 +16,7 @@ const Game = () => {
         setInputUs,
         setInputThem,
         handleAdd,
+        changeAnnounce,
         confirmEndGame,
         openModal,
         setOpenModal,
@@ -63,6 +65,7 @@ const Game = () => {
                         />
                     </div>
                 </section>
+                <AnnounceInput game={currentGame} onAnnounce={changeAnnounce} />
             </div>
 
             <ModalWin
