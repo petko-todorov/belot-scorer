@@ -111,11 +111,37 @@ export const useGame = (id) => {
         setOpenModal(false);
     };
 
-    useEffect(() => {
-        bottomRef.current?.scrollIntoView({ behavior: 'auto' });
-    }, [game]);
+    const changeAnnounce = (gameNumber, team, key, delta) => {
+        setGame((prev) => {
+            const games = prev.games.map((g) => {
+                if (g.gameNumber !== gameNumber) return g;
+
+                const count = g.announces?.[team]?.[key] ?? 0;
+
+                return {
+                    ...g,
+                    announces: {
+                        ...g.announces,
+                        [team]: {
+                            ...g.announces?.[team],
+                            [key]: Math.max(0, count + delta),
+                        },
+                    },
+                };
+            });
+
+            const updated = { ...prev, games, updatedAt: Date.now() };
+
+            saveGame(updated);
+            return updated;
+        });
+    };
 
     const currentGame = game.games[game.games.length - 1];
+
+    useEffect(() => {
+        bottomRef.current?.scrollIntoView({ behavior: 'auto' });
+    }, [game.games.length, currentGame.rounds.length]);
 
     return {
         game,
@@ -126,6 +152,7 @@ export const useGame = (id) => {
         setInputThem,
         handleAdd,
         confirmEndGame,
+        changeAnnounce,
         openModal,
         setOpenModal,
         bottomRef,
