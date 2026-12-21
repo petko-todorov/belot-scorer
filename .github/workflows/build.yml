@@ -1,12 +1,6 @@
 name: Build Android APK and Release
 
 on:
-    push:
-        branches: [main]
-        paths-ignore:
-            - '**.md'
-            - 'screenshots/**'
-            - 'LICENSE'
     workflow_dispatch:
         inputs:
             bump:
@@ -41,7 +35,6 @@ jobs:
               shell: bash
               env:
                   INPUT_BUMP: ${{ inputs.bump }}
-                  COMMIT_MSG: ${{ github.event.head_commit.message }}
               run: |
                   git fetch --tags --force
                   LATEST=$(git tag --list 'v[0-9]*.[0-9]*.[0-9]*' --sort=-v:refname | head -n1)
@@ -49,15 +42,7 @@ jobs:
                   VER=${LATEST#v}
                   IFS=. read -r MAJOR MINOR PATCH <<< "$VER"
 
-                  # Bump type: manual input wins, otherwise a keyword in the commit message, default is patch
-                  BUMP="${INPUT_BUMP}"
-                  if [ -z "$BUMP" ]; then
-                    case "$COMMIT_MSG" in
-                      *"[major]"*) BUMP=major ;;
-                      *"[minor]"*) BUMP=minor ;;
-                      *)           BUMP=patch ;;
-                    esac
-                  fi
+                  BUMP="${INPUT_BUMP:-patch}"
 
                   case "$BUMP" in
                     major) MAJOR=$((MAJOR+1)); MINOR=0; PATCH=0 ;;
@@ -89,7 +74,7 @@ jobs:
               uses: gradle/actions/setup-gradle@v4
 
             - name: Install dependencies
-              run: npm ci --legacy-peer-deps  
+              run: npm ci --legacy-peer-deps
 
             - name: Build web app
               run: npm run build
@@ -154,7 +139,7 @@ jobs:
                   path: ${{ steps.sign.outputs.path }}
 
             - name: Create tag and Release
-              if: github.event_name == 'push' || inputs.release
+              if: inputs.release
               env:
                   GH_TOKEN: ${{ github.token }}
                   VERSION: ${{ steps.version.outputs.version }}
