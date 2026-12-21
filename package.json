@@ -7,7 +7,8 @@
         "dev": "vite",
         "build": "vite build",
         "lint": "eslint .",
-        "preview": "vite preview"
+        "preview": "vite preview",
+        "android": "npm run build && npx cap sync android && npx cap open android"
     },
     "dependencies": {
         "@capacitor/android": "^8.0.0",
@@ -22,7 +23,7 @@
         "react": "^19.2.0",
         "react-dom": "^19.2.0",
         "react-router": "^7.10.1",
-        "react-swipe-to-delete-component": "^0.5.5",
+        "react-swipe-to-delete-component": "^1.0.8",
         "tailwindcss": "^4.1.18"
     },
     "devDependencies": {
